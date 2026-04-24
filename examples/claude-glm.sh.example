@@ -1,0 +1,9 @@
+#!/bin/bash
+# Launch Claude Code with Zhipu GLM (via z.ai Anthropic-compatible endpoint)
+export ANTHROPIC_AUTH_TOKEN="<YOUR_Z_AI_API_KEY>"
+export ANTHROPIC_BASE_URL="https://api.z.ai/api/anthropic"
+export ANTHROPIC_MODEL="glm-5.1"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="glm-5.1"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="glm-5.1"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="glm-5.1"
+claude "$@"

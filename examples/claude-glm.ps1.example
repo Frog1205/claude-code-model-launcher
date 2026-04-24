@@ -1,0 +1,8 @@
+# Launch Claude Code with Zhipu GLM (via z.ai Anthropic-compatible endpoint)
+$env:ANTHROPIC_AUTH_TOKEN = "<YOUR_Z_AI_API_KEY>"
+$env:ANTHROPIC_BASE_URL = "https://api.z.ai/api/anthropic"
+$env:ANTHROPIC_MODEL = "glm-5.1"
+$env:ANTHROPIC_DEFAULT_OPUS_MODEL = "glm-5.1"
+$env:ANTHROPIC_DEFAULT_SONNET_MODEL = "glm-5.1"
+$env:ANTHROPIC_DEFAULT_HAIKU_MODEL = "glm-5.1"
+claude @args

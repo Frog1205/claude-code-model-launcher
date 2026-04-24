@@ -1,0 +1,9 @@
+# Real launcher scripts (never commit — they contain API keys)
+claude-*.sh
+claude-*.ps1
+!examples/claude-*.sh.example
+!examples/claude-*.ps1.example
+
+# OS cruft
+.DS_Store
+Thumbs.db

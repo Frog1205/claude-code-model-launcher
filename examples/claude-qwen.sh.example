@@ -1,0 +1,13 @@
+#!/bin/bash
+# Launch Claude Code with Alibaba Qwen (Coding Plan subscription)
+# IMPORTANT: This endpoint is for sk-sp-* Coding Plan keys ONLY.
+# For pay-as-you-go keys (sk-*), use https://dashscope.aliyuncs.com/apps/anthropic
+export ANTHROPIC_AUTH_TOKEN="<YOUR_sk-sp-_KEY>"
+export ANTHROPIC_BASE_URL="https://coding.dashscope.aliyuncs.com/apps/anthropic"
+export ANTHROPIC_MODEL="qwen3.6-plus"
+export ANTHROPIC_DEFAULT_OPUS_MODEL="qwen3.6-plus"
+export ANTHROPIC_DEFAULT_SONNET_MODEL="qwen3.6-plus"
+export ANTHROPIC_DEFAULT_HAIKU_MODEL="qwen3-coder-next"
+export ANTHROPIC_SMALL_FAST_MODEL="qwen3.6-flash"
+export CLAUDE_CODE_SUBAGENT_MODEL="qwen3.6-plus"
+claude "$@"
