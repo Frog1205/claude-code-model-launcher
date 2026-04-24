@@ -39,6 +39,10 @@ glm        # Zhipu GLM via z.ai
 ds         # DeepSeek
 qwen       # Alibaba Qwen (Coding Plan or pay-as-you-go)
 ```
+<img width="1419" height="546" alt="image" src="https://github.com/user-attachments/assets/5632af1f-e334-4ada-82bd-5b9b8adb4033" />
+<img width="1450" height="554" alt="image" src="https://github.com/user-attachments/assets/a11cd785-1101-4b17-a305-71658e55e401" />
+<img width="1445" height="566" alt="image" src="https://github.com/user-attachments/assets/4a1cfc7f-1ddf-4e94-b2dd-908aa8ff29ea" />
+
 
 ## Supported Providers
 
