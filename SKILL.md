@@ -5,6 +5,8 @@ description: 'Configure Claude Code to launch third-party LLM backends (GLM / De
 
 # Claude Code Multi-Model Launcher
 
+> This file is **agent-facing instructions** consumed by Claude Code at runtime. If you are a human looking for install / usage docs, read [README.md](README.md) instead (Chinese).
+
 Claude Code reads the env vars `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, and `ANTHROPIC_MODEL` (plus per-slot overrides) at startup. Many third-party providers (z.ai, DeepSeek, Alibaba Bailian, Moonshot, etc.) expose an Anthropic-compatible endpoint, so pointing those env vars at the provider + launching `claude` is all it takes to route every request through that backend.
 
 This skill installs one launcher per provider so the user can switch backends by typing a short command (`glm`, `ds`, `qwen`, ...).

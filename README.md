@@ -1,95 +1,102 @@
-# Claude Code Multi-Model Launcher
+# Claude Code 多模型启动器
 
-A [Claude Code](https://claude.com/claude-code) skill that configures third-party LLM backends (GLM / DeepSeek / Qwen / Kimi / ...) as one-command launchers.
+一个 [Claude Code](https://claude.com/claude-code) skill，用一行命令给国产大模型（GLM / DeepSeek / 通义千问 / Kimi / ...）做好启动器配置。
 
-After installing this skill, you can tell Claude Code things like *"给我加一个 DeepSeek 启动器，key 是 xxx"* or *"add Qwen with this key"* and it will:
+装好之后，你直接对 Claude Code 说 *"给我加一个 DeepSeek 启动器，key 是 xxx"* 或 *"接入通义千问"*，它会自动：
 
-1. Create per-provider launcher scripts at `~/.claude/claude-<alias>.sh` and `~/.claude/claude-<alias>.ps1`
-2. Append matching shell aliases to `~/.bashrc` and the PowerShell profile
-3. Hand you a one-word command (`glm`, `ds`, `qwen`, ...) to start Claude Code with that backend
+1. 在 `~/.claude/claude-<别名>.sh` 和 `~/.claude/claude-<别名>.ps1` 生成启动脚本
+2. 在 `~/.bashrc` 和 PowerShell profile 里追加对应的 shell 别名
+3. 给你一个单词命令（`glm` / `ds` / `qwen` / ...）一键启动对应后端的 Claude Code
 
-No more hunting for the right `ANTHROPIC_BASE_URL` in each provider's docs.
+不用再去每家提供商的文档里扒 `ANTHROPIC_BASE_URL`。
 
-## Why
+> **文件说明**
+> - `SKILL.md` → 给 Claude Code agent 运行时读的**指令文件**（英文，因为模型执行英文指令更稳定），不用自己去读
+> - `README.md`（当前这份）→ 给**人类用户**看的使用说明（中文）
+> - `examples/` → 脱敏的示例脚本，手动安装时用得上
 
-Claude Code reads `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN`, and `ANTHROPIC_MODEL` at startup. Many Chinese providers (Zhipu, DeepSeek, Alibaba Bailian, Moonshot) ship Anthropic-compatible endpoints, so Claude Code can drive their models natively — you just have to set the env vars correctly. This skill captures the correct values and patterns so Claude Code can do the setup itself.
+## 为什么要做这个
 
-## Install
+Claude Code 启动时会读取 `ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN` / `ANTHROPIC_MODEL` 三个环境变量。国内很多厂（智谱、DeepSeek、阿里云百炼、Moonshot）都提供 Anthropic 兼容协议的端点，只要把环境变量指对位置，Claude Code 就能原生驱动它们的模型。
+
+这个 skill 把各家端点、模型名、易踩的坑固化成一份数据，交给 Claude Code 自己完成配置。
+
+## 安装
 
 ```bash
 git clone https://github.com/Frog1205/claude-code-model-launcher ~/.claude/skills/claude-model-launcher
 ```
 
-Claude Code auto-discovers skills under `~/.claude/skills/` on the next session.
+重开一次 Claude Code 就会自动加载。
 
-## Usage
+## 使用
 
-Open Claude Code and say what you want:
+在 Claude Code 里直接说人话：
 
 - `帮我配一个 DeepSeek 启动器，key 是 sk-xxx`
-- `Add a GLM launcher with this key: ...`
-- `给 Claude Code 接入通义千问`
+- `给 Claude Code 接入通义千问，key 是 sk-sp-xxx`
+- `加一个 GLM 启动器`
 
-Claude Code will check the **Known Endpoints** table in the skill, write the launcher files, wire up aliases, and tell you to open a new shell window to test.
+Claude Code 会查 skill 里的**已知端点表**、写好两份启动脚本（bash + PowerShell）、追加 shell 别名，最后提示你开一个**新的 shell 窗口**验证。
 
-After setup, launch:
+配好之后启动：
 
 ```bash
-glm        # Zhipu GLM via z.ai
+glm        # 智谱 GLM（经 z.ai）
 ds         # DeepSeek
-qwen       # Alibaba Qwen (Coding Plan or pay-as-you-go)
+qwen       # 通义千问（Coding Plan 或按量付费）
 ```
 <img width="1419" height="546" alt="image" src="https://github.com/user-attachments/assets/5632af1f-e334-4ada-82bd-5b9b8adb4033" />
 <img width="1450" height="554" alt="image" src="https://github.com/user-attachments/assets/a11cd785-1101-4b17-a305-71658e55e401" />
 <img width="1445" height="566" alt="image" src="https://github.com/user-attachments/assets/4a1cfc7f-1ddf-4e94-b2dd-908aa8ff29ea" />
 
 
-## Supported Providers
+## 已支持的提供商
 
-| Provider | Endpoint | Notes |
+| 提供商 | 端点（`ANTHROPIC_BASE_URL`） | 备注 |
 |---|---|---|
-| **z.ai (GLM)** | `https://api.z.ai/api/anthropic` | `glm-5.1` |
+| **z.ai（智谱 GLM）** | `https://api.z.ai/api/anthropic` | 模型：`glm-5.1` |
 | **DeepSeek** | `https://api.deepseek.com/anthropic` | `deepseek-v4-pro` / `deepseek-v4-flash` |
-| **Alibaba Bailian — Coding Plan** | `https://coding.dashscope.aliyuncs.com/apps/anthropic` | **Key must start with `sk-sp-`** |
-| **Alibaba Bailian — pay-as-you-go** | `https://dashscope.aliyuncs.com/apps/anthropic` | Regular `sk-` key |
+| **阿里云百炼 —— Coding Plan 订阅** | `https://coding.dashscope.aliyuncs.com/apps/anthropic` | **Key 必须以 `sk-sp-` 开头** |
+| **阿里云百炼 —— 按量付费** | `https://dashscope.aliyuncs.com/apps/anthropic` | 普通 `sk-` key |
 | **Moonshot / Kimi** | `https://api.moonshot.cn/anthropic` | `kimi-k2-...` |
 
-Custom providers work too — as long as the endpoint speaks the Anthropic API protocol, point this skill at the doc URL and it will extract the right values.
+其他厂商也能接——只要对方提供 Anthropic 协议兼容的端点，把官方文档链接发给 Claude Code，它会自己抽取正确参数。
 
-## Known Gotchas
+## 踩坑提示
 
-- **Alibaba Coding Plan key (`sk-sp-...`) ≠ regular Bailian key.** The two use different endpoints (`coding.dashscope...` vs `dashscope...`). Mixing them returns `403 invalid api-key`.
-- **New shell window required after install.** Aliases and PowerShell functions don't load into already-open sessions.
-- **PowerShell execution policy.** If `Get-ExecutionPolicy -Scope CurrentUser` returns `Restricted`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-- **Windows PowerShell 5.1 vs PowerShell 7** use different `$PROFILE` paths. Use the right one for whichever shell you actually launch.
+- **阿里云 Coding Plan（`sk-sp-...`）≠ 普通百炼 key**。两者端点不同（`coding.dashscope...` vs `dashscope...`），用错会返回 `403 invalid api-key`。
+- **装完要开新的 shell 窗口**。别名和 PowerShell 函数不会自动加载到已经打开的会话。
+- **PowerShell 执行策略**：`Get-ExecutionPolicy -Scope CurrentUser` 如果显示 `Restricted`，先跑 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`。
+- **Windows PowerShell 5.1 和 PowerShell 7** 的 `$PROFILE` 路径不同，装在你实际用的那个里。
 
-## Manual Install (without Claude Code)
+## 手动安装（不用 Claude Code 的话）
 
-If you don't want Claude Code to do the setup, copy a file from `examples/` into `~/.claude/`, edit the API key, and add the alias yourself.
+直接从 `examples/` 拷一份到 `~/.claude/`，改掉 API key，手动加别名：
 
-**Bash / Git Bash / zsh:**
+**Bash / Git Bash / zsh：**
 ```bash
 cp examples/claude-deepseek.sh.example ~/.claude/claude-deepseek.sh
 chmod +x ~/.claude/claude-deepseek.sh
-# edit the file, replace <YOUR_API_KEY>
+# 编辑文件，把 <YOUR_API_KEY> 换成你的真实 key
 echo "alias ds='~/.claude/claude-deepseek.sh'" >> ~/.bashrc
 ```
 
-**PowerShell:**
+**PowerShell：**
 ```powershell
 Copy-Item examples/claude-deepseek.ps1.example "$env:USERPROFILE\.claude\claude-deepseek.ps1"
-# edit the file, replace <YOUR_API_KEY>
+# 编辑文件，把 <YOUR_API_KEY> 换成你的真实 key
 Add-Content $PROFILE 'function ds { & "$env:USERPROFILE\.claude\claude-deepseek.ps1" @args }'
 ```
 
-Then open a new shell and run `ds`.
+装完开新的 shell 窗口，敲 `ds` 启动。
 
-## Contributing
+## 贡献
 
-Endpoints and model names change. If a provider listing here is stale, open a PR updating `SKILL.md` → `Known Endpoints` and the `README.md` table.
+模型名和端点变化快。如果你发现表里哪家的信息过时了，欢迎提 PR 更新 `SKILL.md` 的 **Known Endpoints** 表和 `README.md` 的支持列表。
 
-To add a new provider: add a row to both tables, and if the provider has any non-obvious traps (special key prefix, region-specific endpoint, required env vars) document it under **Provider-specific gotchas** in `SKILL.md`.
+加新提供商时：两个表各加一行；如果该提供商有不那么显眼的坑（特殊 key 前缀、地域端点、额外必需的环境变量），在 `SKILL.md` 的 **Provider-specific gotchas** 下面写一句。
 
-## License
+## 协议
 
 [MIT](LICENSE)
