@@ -17,19 +17,72 @@ This skill installs one launcher per provider so the user can switch backends by
    - Which provider? (GLM / DeepSeek / Qwen / Kimi / custom)
    - API key.
    - Preferred alias name (default: short provider abbreviation).
-   - OS / shell (Windows + Git Bash + PowerShell is the common case; Mac/Linux bash/zsh also supported).
+   - OS / shell — see the **Platform Matrix** table below. Common cases: Windows native (Git Bash + PowerShell), macOS (Zsh default), Linux (Bash/Zsh/Fish), WSL2 (Linux inside Windows).
+   - Auto-detect WSL2: run `grep -qi microsoft /proc/version 2>/dev/null && echo wsl2` — if it prints `wsl2`, treat as WSL2 (Linux rules apply; no `.ps1` needed).
 
 2. **Look up the endpoint.** Use the **Known Endpoints** table below. If the provider is not listed, ask the user for the doc URL and use `WebFetch` / `WebSearch`. **Do not guess endpoint URLs.**
 
-3. **Create the launcher script(s).** Location: `~/.claude/claude-<alias>.{sh,ps1}`. The `.sh` is for Git Bash / macOS / Linux; the `.ps1` is for Windows PowerShell. On Windows both should be created so either shell works.
+3. **Create the launcher script(s).** Location: `~/.claude/claude-<alias>.{sh,ps1}`. Platform rules:
+   - **Windows native**: create both `.sh` (for Git Bash) and `.ps1` (for PowerShell).
+   - **macOS / Linux / WSL2**: create only `.sh`. After writing, run `chmod +x ~/.claude/claude-<alias>.sh`.
+   - WSL2 users do **not** need a `.ps1` — they run `claude` inside the Linux layer.
 
-4. **Wire up shell aliases.**
-   - Git Bash / bash / zsh: append `alias <alias>='~/.claude/claude-<alias>.sh'` to `~/.bashrc` (or `~/.zshrc`).
-   - PowerShell: append a `function <alias> { & "$env:USERPROFILE\.claude\claude-<alias>.ps1" @args }` block to `$PROFILE` (create the profile dir if missing — it often doesn't exist on a fresh Windows install).
+4. **Wire up shell aliases.** Choose the section that matches the user's environment:
+
+   **Bash** (Linux / WSL2 / Git Bash on Windows):
+   ```bash
+   echo "alias <alias>='~/.claude/claude-<alias>.sh'" >> ~/.bashrc
+   ```
+   Then remind the user to open a new terminal (or run `source ~/.bashrc`).
+
+   **Zsh** (macOS default since Catalina 10.15; also common on Linux):
+   ```zsh
+   echo "alias <alias>='~/.claude/claude-<alias>.sh'" >> ~/.zshrc
+   ```
+   Then open a new terminal (or run `source ~/.zshrc`).
+
+   **Fish** (Linux/macOS):
+   ```fish
+   echo "alias <alias> '~/.claude/claude-<alias>.sh'" >> ~/.config/fish/config.fish
+   ```
+   Fish alias syntax omits `=`. Open a new terminal to reload.
+
+   **PowerShell** (Windows native — PowerShell 5.1 or 7):
+   ```powershell
+   # Create profile dir if missing, then append
+   if (!(Test-Path $PROFILE)) { New-Item -Path $PROFILE -ItemType File -Force }
+   Add-Content $PROFILE "`nfunction <alias> { & `"`$env:USERPROFILE\.claude\claude-<alias>.ps1`" @args }"
+   ```
+   Note: Windows PowerShell 5.1 (`$PROFILE` under `Documents\WindowsPowerShell`) and PowerShell 7 (`Documents\PowerShell`) use different profile paths. Write to the one the user actually runs.
+
+   **macOS Bash** (users who switched back or use older macOS pre-Catalina):
+   Append to `~/.bash_profile` (macOS does not auto-source `~/.bashrc` in login shells):
+   ```bash
+   echo "alias <alias>='~/.claude/claude-<alias>.sh'" >> ~/.bash_profile
+   ```
 
 5. **Tell the user to open a NEW shell window** (aliases/functions do not load into existing sessions) and run `<alias>` to test. Warn that a 403 usually means a wrong `BASE_URL` or a key from the wrong plan tier.
 
 6. **Never embed the user's API key in chat output after the fact.** If the user has pasted a key into conversation, remind them once to rotate if they are worried about shoulder-surfing or screenshot leaks — do not nag on every turn.
+
+## Platform Matrix
+
+Quick reference — choose the row that matches the user's OS + shell:
+
+| Environment | Scripts to create | Shell config file | Alias syntax |
+|---|---|---|---|
+| **Windows + Git Bash** | `.sh` + `.ps1` | `~/.bashrc` | `alias ds='~/.claude/claude-ds.sh'` |
+| **Windows + PowerShell 5.1** | `.ps1` (+ `.sh` optional) | `$PROFILE` (WindowsPowerShell) | `function ds { & "..." @args }` |
+| **Windows + PowerShell 7** | `.ps1` (+ `.sh` optional) | `$PROFILE` (PowerShell) | same as above |
+| **WSL2 (Bash)** | `.sh` only | `~/.bashrc` | `alias ds='~/.claude/claude-ds.sh'` |
+| **WSL2 (Zsh)** | `.sh` only | `~/.zshrc` | `alias ds='~/.claude/claude-ds.sh'` |
+| **macOS (Zsh, default ≥ Catalina)** | `.sh` only | `~/.zshrc` | `alias ds='~/.claude/claude-ds.sh'` |
+| **macOS (Bash, pre-Catalina / custom)** | `.sh` only | `~/.bash_profile` | `alias ds='~/.claude/claude-ds.sh'` |
+| **Linux (Bash)** | `.sh` only | `~/.bashrc` | `alias ds='~/.claude/claude-ds.sh'` |
+| **Linux (Zsh)** | `.sh` only | `~/.zshrc` | `alias ds='~/.claude/claude-ds.sh'` |
+| **Linux (Fish)** | `.sh` only | `~/.config/fish/config.fish` | `alias ds '~/.claude/claude-ds.sh'` |
+
+WSL2 detection: `grep -qi microsoft /proc/version 2>/dev/null && echo wsl2`
 
 ## Script Templates
 
@@ -99,14 +152,16 @@ After installing, have the user:
 2. Run the alias (e.g. `ds`). Claude Code should start; run `/status` inside it to confirm the active endpoint.
 3. If it still falls through to Anthropic's official endpoint, it usually means:
    - They reused an old window (env vars not loaded).
-   - `~/.bashrc` is not being sourced (check `~/.bash_profile` chains to it).
-   - `$PROFILE` path does not match the PowerShell edition in use (Windows PowerShell 5.1 vs PowerShell 7 have different profile paths).
+   - **Bash**: `~/.bashrc` is not being sourced — on macOS, login shells read `~/.bash_profile` but not `~/.bashrc` unless the profile chains to it. Fix: add `source ~/.bashrc` or `[ -f ~/.bashrc ] && . ~/.bashrc` to `~/.bash_profile`.
+   - **Zsh**: alias was added to `~/.bashrc` instead of `~/.zshrc` (common on macOS where Zsh is default).
+   - **WSL2**: same rules as Linux; confirm the distribution's login shell with `echo $SHELL`, then check the right rc file.
+   - **PowerShell**: `$PROFILE` path does not match the PowerShell edition in use (Windows PowerShell 5.1 vs PowerShell 7 have different profile paths). Run `$PROFILE` inside the shell to see which file it resolves to.
 
 ## Removing / Rotating
 
 - Rotate the API key by editing the two launcher files (`.sh` and `.ps1`) — tokens live only there.
 - Remove a provider by deleting the two launcher files and the alias/function block in `~/.bashrc` and `$PROFILE`.
 
-## Worked Examples
+## Reference Launcher (for comparison)
 
-See the `examples/` directory of this skill's repository for complete sanitized launcher scripts (GLM / DeepSeek / Qwen Coding Plan). Copy the structure, swap in the target provider's env values.
+The user of this machine has already installed launchers for GLM, DeepSeek, and Qwen Coding Plan. Read `~/.claude/claude-glm.sh`, `~/.claude/claude-deepseek.sh`, and `~/.claude/claude-qwen.sh` as worked examples when adding a new provider — copy the structure, change the env values.
